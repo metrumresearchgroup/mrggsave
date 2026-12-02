@@ -108,3 +108,23 @@ test_that("use_names not passed issue-29 [MRGS-TEST-045]", {
   ans <- mrggsave(pg, script = Script, stem = "issue_29", use_names=FALSE)
   expect_identical(basename(ans),"issue_29.pdf")
 })
+
+test_that("default ypad comes from the mrggsave.ypad option", {
+  get_ypad <- function(fun) eval(formals(fun)$ypad)
+
+  withr::with_options(list(mrggsave.ypad = NULL), {
+    expect_equal(get_ypad(mrggsave_common), 1)
+    expect_equal(get_ypad(mrggsave:::mrggsave.ggplot), 1)
+  })
+
+  withr::with_options(list(mrggsave.ypad = 5), {
+    expect_equal(get_ypad(mrggsave_common), 5)
+    expect_equal(get_ypad(mrggsave:::mrggsave.ggplot), 5)
+  })
+
+  # methods with their own default are not affected by the option
+  withr::with_options(list(mrggsave.ypad = 5), {
+    expect_equal(get_ypad(mrggsave:::mrggsave.ggmatrix), 4)
+    expect_equal(get_ypad(mrggsave:::mrggsave.trellis), 3)
+  })
+})
