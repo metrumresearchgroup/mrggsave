@@ -122,9 +122,51 @@ test_that("default ypad comes from the mrggsave.ypad option", {
     expect_equal(get_ypad(mrggsave:::mrggsave.ggplot), 5)
   })
 
-  # methods with their own default are not affected by the option
-  withr::with_options(list(mrggsave.ypad = 5), {
+  # ggmatrix and trellis also use the option, with their own fallbacks
+  withr::with_options(list(mrggsave.ypad = NULL), {
     expect_equal(get_ypad(mrggsave:::mrggsave.ggmatrix), 4)
     expect_equal(get_ypad(mrggsave:::mrggsave.trellis), 3)
+  })
+
+  withr::with_options(list(mrggsave.ypad = 5), {
+    expect_equal(get_ypad(mrggsave:::mrggsave.ggmatrix), 5)
+    expect_equal(get_ypad(mrggsave:::mrggsave.trellis), 5)
+  })
+})
+
+test_that("ypad is passed through and sets the number of newlines", {
+  # capture the ypad each method hands to mrggsave_common()
+  seen <- NULL
+  testthat::local_mocked_bindings(
+    mrggsave_common = function(x, ypad, ...) {
+      seen <<- ypad
+      invisible("mocked")
+    },
+    .package = "mrggsave"
+  )
+  objects <- list(ggplot = pg, ggmatrix = pG, trellis = pl)
+  fallback <- c(ggplot = 1, ggmatrix = 4, trellis = 3)
+
+  for(type in names(objects)) {
+    withr::with_options(list(mrggsave.ypad = NULL), {
+      mrggsave(objects[[type]], Script, "ypad")
+      expect_equal(seen, fallback[[type]], info = type)
+    })
+    withr::with_options(list(mrggsave.ypad = 6), {
+      mrggsave(objects[[type]], Script, "ypad")
+      expect_equal(seen, 6, info = type)
+    })
+    # explicit argument wins over the option
+    withr::with_options(list(mrggsave.ypad = 6), {
+      mrggsave(objects[[type]], Script, "ypad", ypad = 2)
+      expect_equal(seen, 2, info = type)
+    })
+  }
+})
+
+test_that("ypad option is honored when saving ggmatrix and trellis", {
+  withr::with_options(list(mrggsave.ypad = 0), {
+    expect_true(file.exists(mrggsave(pG, Script, "ypad_ggmatrix")))
+    expect_true(file.exists(mrggsave(pl, Script, "ypad_trellis")))
   })
 })
