@@ -20,7 +20,7 @@ mrggsave(x, ...)
 \method{mrggsave}{ggplot}(
   x,
   ...,
-  ypad = 2,
+  ypad = getOption("mrggsave.ypad", 1),
   arrange = FALSE,
   ncol = 1,
   onefile = TRUE,
@@ -30,7 +30,7 @@ mrggsave(x, ...)
 \method{mrggsave}{ggmatrix}(
   x,
   ...,
-  ypad = 4,
+  ypad = getOption("mrggsave.ypad", 4),
   arrange = FALSE,
   onefile = TRUE,
   envir = parent.frame()
@@ -43,7 +43,7 @@ mrggsave(x, ...)
 \method{mrggsave}{trellis}(
   x,
   ...,
-  ypad = 3,
+  ypad = getOption("mrggsave.ypad", 3),
   arrange = FALSE,
   ncol = 1,
   onefile = TRUE,
@@ -73,7 +73,7 @@ mrggsave_common(
   onefile = TRUE,
   arrange = FALSE,
   .save = TRUE,
-  ypad = 3,
+  ypad = getOption("mrggsave.ypad", 1),
   labsep = "\\n",
   pre_label = NULL,
   post_label = NULL,
@@ -97,7 +97,10 @@ mrggsave_common(
 on to \code{\link[=pdf]{pdf()}} and \code{\link[gridExtra:arrangeGrob]{gridExtra::arrangeGrob()}}.}
 
 \item{ypad}{integer number of newlines to separate annotation
-from x-axis title.}
+from x-axis title. The default is taken from the \code{mrggsave.ypad} option,
+or 1 if the option is not set. The \code{ggmatrix} and \code{trellis} methods
+also use the option, but fall back to 4 and 3, respectively, when it is
+not set.}
 
 \item{arrange}{logical; if \code{TRUE}, arrange the ggplot objects on a
 single page with \code{\link[gridExtra:arrangeGrob]{gridExtra::arrangeGrob()}}.}

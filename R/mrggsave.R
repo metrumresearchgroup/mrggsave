@@ -21,7 +21,10 @@
 #' @param textGrob.y passed to `textGrob` (as `y`).
 #' @param just passed to [grid::textGrob()] (as `just`).
 #' @param ypad integer number of newlines to separate annotation
-#' from x-axis title.
+#' from x-axis title. The default is taken from the `mrggsave.ypad` option,
+#' or 1 if the option is not set. The `ggmatrix` and `trellis` methods
+#' also use the option, but fall back to 4 and 3, respectively, when it is
+#' not set.
 #' @param width passed to [pdf()]; should be less than 5 in.
 #' for portrait figure.
 #' @param height passed to [pdf()]; should be less than 7 in.
@@ -194,7 +197,8 @@ mrggsave <- function(x, ...) {
 
 #' @rdname mrggsave
 #' @export
-mrggsave.ggplot <- function(x, ..., ypad = 2,
+mrggsave.ggplot <- function(x, ...,
+                            ypad = getOption("mrggsave.ypad", 1),
                             arrange = FALSE,
                             ncol = 1,
                             onefile = TRUE,
@@ -219,7 +223,8 @@ mrggsave.ggplot <- function(x, ..., ypad = 2,
 
 #' @rdname mrggsave
 #' @export
-mrggsave.ggmatrix <- function(x, ..., ypad = 4, arrange = FALSE,
+mrggsave.ggmatrix <- function(x, ..., ypad = getOption("mrggsave.ypad", 4),
+                              arrange = FALSE,
                               onefile = TRUE, envir = parent.frame()) {
 
   if(!inherits(x,"list")) {
@@ -252,7 +257,8 @@ mrggsave.gtable <- function(...) {
 
 #' @rdname mrggsave
 #' @export
-mrggsave.trellis <- function(x, ..., ypad = 3, arrange = FALSE, ncol = 1,
+mrggsave.trellis <- function(x, ..., ypad = getOption("mrggsave.ypad", 3),
+                             arrange = FALSE, ncol = 1,
                              onefile = TRUE, envir = parent.frame()) {
 
   if(ncol > 1) arrange <- TRUE
@@ -384,7 +390,7 @@ mrggsave_common <- function(x,
                             onefile = TRUE,
                             arrange = FALSE,
                             .save = TRUE,
-                            ypad = 3,
+                            ypad = getOption("mrggsave.ypad", 1),
                             labsep = "\n",
                             pre_label = NULL,
                             post_label = NULL,
