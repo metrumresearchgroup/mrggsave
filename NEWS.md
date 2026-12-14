@@ -1,3 +1,8 @@
+# mrggsave 1.0.1
+
+- The `ypad` argument is now controlled by the `mrggsave.ypad` option for all
+  plot types, with a default of 1 for ggplot objects (#69).
+
 # mrggsave 1.0.0
 
 - mrggsave now requires R >= 4.1 (#58).
